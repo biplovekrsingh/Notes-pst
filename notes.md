@@ -46,6 +46,28 @@ It is an **Abstract Data Type (ADT)**: it defines *what* operations exist, not *
 ## 3. Array implementation
 We keep an array and an index `top_index`. An empty stack has `top_index = -1`.
 
+**Push**
+
+```mermaid
+flowchart TD
+A(["push(x)"]) --> B{"Is the stack full?"}
+B -- Yes --> C(["Overflow"])
+B -- No --> D["top = top + 1"]
+D --> E["arr[top] = x"]
+E --> F(["Done"])
+```
+
+**Pop**
+
+```mermaid
+flowchart TD
+A(["pop()"]) --> B{"Is the stack empty?"}
+B -- Yes --> C(["Underflow"])
+B -- No --> D["Remove arr[top]"]
+D --> E["top = top - 1"]
+E --> F(["Done"])
+```
+
 ```python
 class Stack:
     def __init__(self, capacity=100):
@@ -89,6 +111,17 @@ The **head** of the list is the top, so both push and pop are O(1).
 
 ```
 top -> [30 | *] -> [20 | *] -> [10 | None]
+```
+
+```mermaid
+flowchart TD
+subgraph Push
+A["Create a new node"] --> B["New node points to head"] --> C["head = new node"]
+end
+subgraph Pop
+D{"head is None?"} -- Yes --> E["Underflow"]
+D -- No --> F["head = head.next"]
+end
 ```
 
 ```python
@@ -187,6 +220,17 @@ Precedence: `^` (highest, right associative), then `*` `/`, then `+` `-` (both l
 A stack whose elements stay in increasing or decreasing order. Use it when a question asks for the **next / previous greater / smaller** element. Each element is pushed and popped at most once, so the total time is O(n).
 
 ### When should you think of a stack?
+```mermaid
+flowchart TD
+A(["Read the problem"]) --> B{"Most recent item handled first?"}
+B -- Yes --> S(["Use a stack"])
+B -- No --> C{"Nested or matching pairs?"}
+C -- Yes --> S
+C -- No --> D{"Next or previous greater or smaller?"}
+D -- Yes --> M(["Use a monotonic stack"])
+D -- No --> O(["Consider another data structure"])
+```
+
 - The most recent item must be handled first.
 - Things are nested inside each other.
 - You are waiting for a later element to "resolve" earlier ones.

@@ -13,6 +13,14 @@ All code is Python 3. Flowcharts are written in Mermaid (they render on GitHub a
 2. Push the values in order.
 3. While the stack is not empty, print the top and pop.
 
+```mermaid
+flowchart TD
+A(["Start with an empty stack"]) --> B["Push 10, 20, 30"]
+B --> C{"Stack empty?"}
+C -- No --> D["Pop and print the top"] --> C
+C -- Yes --> E(["Stop"])
+```
+
 ```python
 s = []
 s.append(10)
@@ -42,6 +50,14 @@ flowchart TD
     B -- Yes --> C[Report overflow]
     B -- No --> D[top = top + 1]
     D --> E[arr of top = x]
+```
+
+```mermaid
+flowchart TD
+A(["pop()"]) --> B{"top == -1?"}
+B -- Yes --> C["Report underflow"]
+B -- No --> D["Read arr[top]"]
+D --> E["top = top - 1"]
 ```
 
 ```python
@@ -93,6 +109,14 @@ push(3):   head -> [2] -> [1]      becomes   head -> [3] -> [2] -> [1]
 pop():     head -> [3] -> [2] -> [1]   becomes   head -> [2] -> [1]
 ```
 
+```mermaid
+flowchart TD
+A(["pop()"]) --> B{"head is None?"}
+B -- Yes --> C(["Print Underflow"])
+B -- No --> D["Print head.data"]
+D --> E["head = head.next"]
+```
+
 ```python
 class Node:
     def __init__(self, data, next=None):
@@ -127,6 +151,14 @@ pop(); pop(); pop(); pop()
 **Steps**
 1. Push every character.
 2. Pop all characters and append them to the answer.
+
+```mermaid
+flowchart TD
+A(["Start"]) --> B["Push every character"]
+B --> C{"Stack empty?"}
+C -- No --> D["Pop and append to answer"] --> C
+C -- Yes --> E(["Return answer"])
+```
 
 ```python
 def reverse_string(text):
@@ -264,6 +296,16 @@ print(to_postfix("a+b*(c-d)"))
 
 This version assumes a valid expression with single-digit numbers and no division by zero.
 
+```mermaid
+flowchart TD
+A(["Start"]) --> B{"More tokens?"}
+B -- No --> Z(["Top is the answer"])
+B -- Yes --> C{"Is it a number?"}
+C -- Yes --> D["Push it"] --> B
+C -- No --> E["Pop b, then pop a"]
+E --> F["Push a op b"] --> B
+```
+
 ```python
 def evaluate(expr):
     s = []
@@ -312,6 +354,15 @@ print(evaluate("234*+5-"))
 2. While the current value is greater than the value at the top index, that index has its answer. Pop it.
 3. Push the current index.
 
+```mermaid
+flowchart TD
+A(["Start, all answers are -1"]) --> B{"More elements?"}
+B -- No --> Z(["Return answers"])
+B -- Yes --> C{"Stack not empty and current > value at top index?"}
+C -- Yes --> D["Pop index, its answer is current"] --> C
+C -- No --> E["Push current index"] --> B
+```
+
 ```python
 def next_greater(a):
     ans = [-1] * len(a)
@@ -340,6 +391,15 @@ print(*next_greater([4, 5, 2, 25]))
 
 ## Example 9: Function calls use a stack
 **Problem:** Trace `factorial(3)`.
+
+```mermaid
+flowchart TD
+A(["factorial(n)"]) --> B{"n <= 1?"}
+B -- Yes --> C(["Return 1"])
+B -- No --> D["Call factorial(n - 1): a new frame is pushed"]
+D --> E["Frame returns and is popped"]
+E --> F(["Return n * result"])
+```
 
 ```python
 def factorial(n):
