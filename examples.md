@@ -1,20 +1,7 @@
 # Stack: Class Examples
 
 Each topic follows the order of the notes: **concept → problem → steps → code → dry run**.
-All code is C++17. Flowcharts are written in Mermaid (they render on GitHub and most Markdown viewers).
-
-Add these lines at the top of each program:
-
-```cpp
-#include <algorithm>
-#include <cctype>
-#include <iostream>
-#include <stack>
-#include <stdexcept>
-#include <string>
-#include <vector>
-using namespace std;
-```
+All code is Python 3. Flowcharts are written in Mermaid (they render on GitHub and most Markdown viewers).
 
 ---
 
@@ -26,17 +13,13 @@ using namespace std;
 2. Push the values in order.
 3. While the stack is not empty, print the top and pop.
 
-```cpp
-int main() {
-    stack<int> s;
-    s.push(10);
-    s.push(20);
-    s.push(30);
-    while (!s.empty()) {
-        cout << s.top() << " ";
-        s.pop();
-    }
-}
+```python
+s = []
+s.append(10)
+s.append(20)
+s.append(30)
+while s:
+    print(s.pop(), end=" ")
 ```
 
 **Output:** `30 20 10`
@@ -55,35 +38,40 @@ int main() {
 
 ```mermaid
 flowchart TD
-    A([push x]) --> B{top == CAP-1?}
+    A([push x]) --> B{top == CAP - 1?}
     B -- Yes --> C[Report overflow]
     B -- No --> D[top = top + 1]
     D --> E[arr of top = x]
 ```
 
-```cpp
-const int CAP = 3;
-int arr[CAP];
-int topIdx = -1;
+```python
+CAP = 3
+arr = [None] * CAP
+top = -1
 
-void push(int x) {
-    if (topIdx == CAP - 1) { cout << "Overflow\n"; return; }
-    arr[++topIdx] = x;
-}
-void pop() {
-    if (topIdx == -1) { cout << "Underflow\n"; return; }
-    cout << "Popped " << arr[topIdx--] << "\n";
-}
+def push(x):
+    global top
+    if top == CAP - 1:
+        print("Overflow")
+        return
+    top += 1
+    arr[top] = x
 
-int main() {
-    push(1); push(2); push(3);
-    push(4);                       // Overflow
-    pop(); pop(); pop();
-    pop();                         // Underflow
-}
+def pop():
+    global top
+    if top == -1:
+        print("Underflow")
+        return
+    print("Popped", arr[top])
+    top -= 1
+
+push(1); push(2); push(3)
+push(4)                  # Overflow
+pop(); pop(); pop()
+pop()                    # Underflow
 ```
 
-| Call | topIdx after | Printed |
+| Call | top after | Printed |
 |---|---|---|
 | push 1, 2, 3 | 2 | |
 | push 4 | 2 | Overflow |
@@ -98,31 +86,35 @@ int main() {
 **Steps**
 1. Keep a pointer `head` (the top).
 2. Push: the new node points to the old head; head moves to the new node.
-3. Pop: save the head, move head forward, delete the saved node.
+3. Pop: read the head, then move head forward (Python frees the old node).
 
 ```
 push(3):   head -> [2] -> [1]      becomes   head -> [3] -> [2] -> [1]
 pop():     head -> [3] -> [2] -> [1]   becomes   head -> [2] -> [1]
 ```
 
-```cpp
-struct Node { int data; Node* next; };
-Node* head = nullptr;
+```python
+class Node:
+    def __init__(self, data, next=None):
+        self.data = data
+        self.next = next
 
-void push(int x) { head = new Node{x, head}; }
+head = None
 
-void pop() {
-    if (!head) { cout << "Underflow\n"; return; }
-    Node* old = head;
-    cout << "Popped " << old->data << "\n";
-    head = old->next;
-    delete old;
-}
+def push(x):
+    global head
+    head = Node(x, head)
 
-int main() {
-    push(1); push(2); push(3);
-    pop(); pop(); pop(); pop();
-}
+def pop():
+    global head
+    if head is None:
+        print("Underflow")
+        return
+    print("Popped", head.data)
+    head = head.next
+
+push(1); push(2); push(3)
+pop(); pop(); pop(); pop()
 ```
 
 **Output:** Popped 3, Popped 2, Popped 1, Underflow
@@ -136,16 +128,15 @@ int main() {
 1. Push every character.
 2. Pop all characters and append them to the answer.
 
-```cpp
-string reverseString(const string& str) {
-    stack<char> s;
-    for (char c : str) s.push(c);
-    string out;
-    while (!s.empty()) { out += s.top(); s.pop(); }
-    return out;
-}
+```python
+def reverse_string(text):
+    stack = list(text)          # push every character
+    out = []
+    while stack:
+        out.append(stack.pop())
+    return "".join(out)
 
-int main() { cout << reverseString("stack"); }
+print(reverse_string("stack"))
 ```
 
 **Time:** O(n). **Space:** O(n).
@@ -173,28 +164,22 @@ flowchart TD
     F -- No --> N
 ```
 
-```cpp
-bool isBalanced(const string& e) {
-    stack<char> s;
-    for (char c : e) {
-        if (c == '(' || c == '[' || c == '{') s.push(c);
-        else if (c == ')' || c == ']' || c == '}') {
-            if (s.empty()) return false;
-            char t = s.top(); s.pop();
-            if ((c == ')' && t != '(') ||
-                (c == ']' && t != '[') ||
-                (c == '}' && t != '{')) return false;
-        }
-    }
-    return s.empty();
-}
+```python
+def is_balanced(expr):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    s = []
+    for c in expr:
+        if c in "([{":
+            s.append(c)
+        elif c in pairs:
+            if not s or s.pop() != pairs[c]:
+                return False
+    return not s
 
-int main() {
-    cout << isBalanced("{[()]}") << " " << isBalanced("([)]");
-}
+print(is_balanced("{[()]}"), is_balanced("([)]"))
 ```
 
-**Output:** `1 0`
+**Output:** `True False`
 
 **Dry run of `([)]`**
 
@@ -225,36 +210,31 @@ flowchart TD
     B -- Operator --> F[Pop stronger operators, then push]
 ```
 
-```cpp
-int prec(char op) {
-    if (op == '^') return 3;
-    if (op == '*' || op == '/') return 2;
-    if (op == '+' || op == '-') return 1;
-    return 0;
-}
+```python
+PREC = {"^": 3, "*": 2, "/": 2, "+": 1, "-": 1}
 
-string toPostfix(const string& in) {
-    stack<char> s;
-    string out;
-    for (char c : in) {
-        if (isalnum(static_cast<unsigned char>(c))) out += c;
-        else if (c == '(') s.push(c);
-        else if (c == ')') {
-            while (!s.empty() && s.top() != '(') { out += s.top(); s.pop(); }
-            if (!s.empty()) s.pop();
-        } else if (prec(c) > 0) {
-            while (!s.empty() && (prec(s.top()) > prec(c) ||
-                   (prec(s.top()) == prec(c) && c != '^'))) {
-                out += s.top(); s.pop();
-            }
-            s.push(c);
-        }
-    }
-    while (!s.empty()) { out += s.top(); s.pop(); }
-    return out;
-}
+def to_postfix(infix):
+    s, out = [], []
+    for c in infix:
+        if c.isalnum():
+            out.append(c)
+        elif c == "(":
+            s.append(c)
+        elif c == ")":
+            while s and s[-1] != "(":
+                out.append(s.pop())
+            if s:
+                s.pop()
+        elif c in PREC:
+            while s and (PREC.get(s[-1], 0) > PREC[c] or
+                         (PREC.get(s[-1], 0) == PREC[c] and c != "^")):
+                out.append(s.pop())
+            s.append(c)
+    while s:
+        out.append(s.pop())
+    return "".join(out)
 
-int main() { cout << toPostfix("a+b*(c-d)"); }
+print(to_postfix("a+b*(c-d)"))
 ```
 
 **Output:** `abcd-*+`
@@ -284,23 +264,28 @@ int main() { cout << toPostfix("a+b*(c-d)"); }
 
 This version assumes a valid expression with single-digit numbers and no division by zero.
 
-```cpp
-int evaluate(const string& exp) {
-    stack<int> s;
-    for (char c : exp) {
-        if (c == ' ') continue;
-        if (isdigit(static_cast<unsigned char>(c))) { s.push(c - '0'); continue; }
-        int b = s.top(); s.pop();
-        int a = s.top(); s.pop();
-        if (c == '+') s.push(a + b);
-        else if (c == '-') s.push(a - b);
-        else if (c == '*') s.push(a * b);
-        else s.push(a / b);
-    }
-    return s.top();
-}
+```python
+def evaluate(expr):
+    s = []
+    for c in expr:
+        if c == " ":
+            continue
+        if c.isdigit():
+            s.append(int(c))
+            continue
+        b = s.pop()
+        a = s.pop()
+        if c == "+":
+            s.append(a + b)
+        elif c == "-":
+            s.append(a - b)
+        elif c == "*":
+            s.append(a * b)
+        else:
+            s.append(int(a / b))    # truncate toward zero
+    return s[-1]
 
-int main() { cout << evaluate("234*+5-"); }
+print(evaluate("234*+5-"))
 ```
 
 **Output:** `9`
@@ -327,23 +312,17 @@ int main() { cout << evaluate("234*+5-"); }
 2. While the current value is greater than the value at the top index, that index has its answer. Pop it.
 3. Push the current index.
 
-```cpp
-vector<int> nextGreater(const vector<int>& a) {
-    vector<int> ans(a.size(), -1);
-    stack<int> s;                       // indices
-    for (int i = 0; i < (int)a.size(); ++i) {
-        while (!s.empty() && a[i] > a[s.top()]) {
-            ans[s.top()] = a[i];
-            s.pop();
-        }
-        s.push(i);
-    }
-    return ans;
-}
+```python
+def next_greater(a):
+    ans = [-1] * len(a)
+    s = []                          # indices
+    for i, value in enumerate(a):
+        while s and value > a[s[-1]]:
+            ans[s.pop()] = value
+        s.append(i)
+    return ans
 
-int main() {
-    for (int x : nextGreater({4, 5, 2, 25})) cout << x << " ";
-}
+print(*next_greater([4, 5, 2, 25]))
 ```
 
 **Output:** `5 25 25 -1`
@@ -362,13 +341,13 @@ int main() {
 ## Example 9: Function calls use a stack
 **Problem:** Trace `factorial(3)`.
 
-```cpp
-int factorial(int n) {
-    if (n <= 1) return 1;
-    return n * factorial(n - 1);
-}
+```python
+def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
 
-int main() { cout << factorial(3); }
+print(factorial(3))
 ```
 
 ```

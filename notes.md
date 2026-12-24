@@ -5,7 +5,7 @@
 2. Terms and operations
 3. Array implementation
 4. Linked list implementation
-5. Stack in the standard library (STL)
+5. Stack using Python’s built-ins
 6. Complexity and comparison
 7. Applications and patterns
 8. Common mistakes
@@ -44,99 +44,111 @@ It is an **Abstract Data Type (ADT)**: it defines *what* operations exist, not *
 | 6 | push(40) | 10 20 40 | |
 
 ## 3. Array implementation
-We keep an array and an index `topIndex`. An empty stack has `topIndex = -1`.
+We keep an array and an index `top_index`. An empty stack has `top_index = -1`.
 
-```cpp
-class Stack {
-    static const int CAP = 100;
-    int arr[CAP];
-    int topIndex = -1;
-public:
-    bool isEmpty() const { return topIndex == -1; }
-    bool isFull()  const { return topIndex == CAP - 1; }
-    int  size()    const { return topIndex + 1; }
+```python
+class Stack:
+    def __init__(self, capacity=100):
+        self.arr = [None] * capacity      # fixed size, like an array
+        self.top_index = -1
 
-    bool push(int x) {
-        if (isFull()) return false;      // overflow
-        arr[++topIndex] = x;
-        return true;
-    }
-    bool pop() {
-        if (isEmpty()) return false;     // underflow
-        --topIndex;
-        return true;
-    }
-    int peek() const {
-        if (isEmpty()) throw std::underflow_error("Stack is empty");
-        return arr[topIndex];
-    }
-};
+    def is_empty(self):
+        return self.top_index == -1
+
+    def is_full(self):
+        return self.top_index == len(self.arr) - 1
+
+    def size(self):
+        return self.top_index + 1
+
+    def push(self, x):
+        if self.is_full():
+            return False                  # overflow
+        self.top_index += 1
+        self.arr[self.top_index] = x
+        return True
+
+    def pop(self):
+        if self.is_empty():
+            return False                  # underflow
+        self.arr[self.top_index] = None
+        self.top_index -= 1
+        return True
+
+    def peek(self):
+        if self.is_empty():
+            raise IndexError("Stack is empty")
+        return self.arr[self.top_index]
 ```
 
 **Good:** simple, fast, cache friendly.
-**Limitation:** the capacity is fixed. A dynamic array (`std::vector`) removes this limit; `push` then becomes *amortized* O(1).
+**Limitation:** the capacity is fixed. A plain Python list is a dynamic array, so it has no fixed limit; `append` is *amortized* O(1).
 
 ## 4. Linked list implementation
 The **head** of the list is the top, so both push and pop are O(1).
 
 ```
-top -> [30 | *] -> [20 | *] -> [10 | NULL]
+top -> [30 | *] -> [20 | *] -> [10 | None]
 ```
 
-```cpp
-class LinkedStack {
-    struct Node { int data; Node* next; };
-    Node* head = nullptr;
-    int count = 0;
-public:
-    LinkedStack() = default;
-    LinkedStack(const LinkedStack&) = delete;            // avoid double delete
-    LinkedStack& operator=(const LinkedStack&) = delete;
+```python
+class Node:
+    def __init__(self, data, next=None):
+        self.data = data
+        self.next = next
 
-    bool isEmpty() const { return head == nullptr; }
-    int  size()    const { return count; }
+class LinkedStack:
+    def __init__(self):
+        self.head = None
+        self.count = 0
 
-    void push(int x) {
-        head = new Node{x, head};
-        ++count;
-    }
-    bool pop() {
-        if (isEmpty()) return false;
-        Node* old = head;
-        head = head->next;
-        delete old;
-        --count;
-        return true;
-    }
-    int peek() const {
-        if (isEmpty()) throw std::underflow_error("Stack is empty");
-        return head->data;
-    }
-    ~LinkedStack() { while (pop()) {} }
-};
+    def is_empty(self):
+        return self.head is None
+
+    def size(self):
+        return self.count
+
+    def push(self, x):
+        self.head = Node(x, self.head)
+        self.count += 1
+
+    def pop(self):
+        if self.is_empty():
+            return False
+        self.head = self.head.next        # old node is garbage collected
+        self.count -= 1
+        return True
+
+    def peek(self):
+        if self.is_empty():
+            raise IndexError("Stack is empty")
+        return self.head.data
 ```
 
 **Good:** no fixed capacity.
 **Cost:** extra memory for pointers and one allocation per push.
 
-## 5. Stack in the standard library (STL)
+## 5. Stack using Python’s built-ins
 
-```cpp
-#include <stack>
+```python
+s = []
+s.append(10)          # push
+s.append(20)
+x = s[-1]             # 20 (peek, does not remove)
+y = s.pop()           # removes and returns 20
+e = not s             # is it empty?
+n = len(s)            # size
 
-std::stack<int> s;
-s.push(10);
-s.push(20);
-int x = s.top();   // 20 (does not remove)
-s.pop();           // removes 20, returns nothing
-bool e = s.empty();
-size_t n = s.size();
+from collections import deque
+d = deque()           # also works as a stack
+d.append(10)
+d.pop()
 ```
 
 Remember:
-- `pop()` returns `void`. Read `top()` first if you need the value.
-- Calling `top()` or `pop()` on an empty stack is **undefined behaviour**. Always check `empty()`.
-- There are no iterators; you cannot loop over a `std::stack` directly.
+- `pop()` removes **and returns** the top element.
+- `s.pop()` or `s[-1]` on an empty list raises `IndexError`. Check `if s:` first.
+- Use `append` and `pop()` only. `pop(0)` and `insert(0, x)` on a list are O(n).
 
 ## 6. Complexity and comparison
 
@@ -180,8 +192,8 @@ A stack whose elements stay in increasing or decreasing order. Use it when a que
 - You are waiting for a later element to "resolve" earlier ones.
 
 ## 8. Common mistakes
-- Forgetting the empty check before `top()` or `pop()`.
-- Writing `arr[topIndex++]` where `arr[++topIndex]` is needed.
+- Forgetting the empty check before `s[-1]` or `pop()`.
+- Forgetting that `arr[-1]` in Python reads the **last** slot instead of failing.
 - Using the **tail** of a singly linked list as the top (pop becomes O(n)).
 - Forgetting to check that the stack is empty at the **end** of bracket matching.
 - Swapping operand order in postfix evaluation: the first value popped is the **right** operand.
@@ -189,6 +201,6 @@ A stack whose elements stay in increasing or decreasing order. Use it when a que
 ## 9. Quick revision
 - Stack = LIFO, one end, called top.
 - Core operations are O(1).
-- Array: `topIndex = -1` means empty.
+- Array: `top_index = -1` means empty.
 - Linked list: head is the top.
 - Nested or "most recent first" problem → think stack.
